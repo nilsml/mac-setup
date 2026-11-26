@@ -134,7 +134,7 @@ flowchart LR
   rettigheter avgjør om verktøyene kan brukes.
 - **Fokus:** er den personlige OKR-assistenten, tidligere kalt Logseq-agenten.
   Den har vanlig verktøytilgang og et tydelig mandat om mål, kapasitet og læring.
-  Modellvalget er Kimi K3.1 Pro fra Berget. Som subagent bruker den dette valget;
+  Modellvalget er GLM-5.3 Flash fra Berget. Som subagent bruker den dette valget;
   et bytte av hovedagent endrer ikke automatisk modellen i en eksisterende sesjon.
 - **Readwise:** er registrert og autorisert i felles sbx-katalog. Oppdagelse,
   lasting og verktøykatalog er testet fra en dynamisk sandbox uten å hente bibliotekinnhold.
