@@ -35,6 +35,18 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(RUNTIME.merged("", "Hei"), "<!-- nml:start -->\nHei\n<!-- nml:end -->\n")
 
 
+class StatuslineTest(unittest.TestCase):
+    def test_only_statusline_changes_and_sbx_hooks_stay(self):
+        settings = {"hooks": {"Stop": [{"x": 1}]}, "model": "sonnet",
+                    "statusLine": {"type": "command", "command": "gammel"}}
+        result = RUNTIME.with_statusline(settings)
+        self.assertEqual(result["hooks"], settings["hooks"])
+        self.assertEqual(result["model"], "sonnet")
+        self.assertIn("statusline-command.sh", result["statusLine"]["command"])
+        self.assertIn("claude-status", result["statusLine"]["command"])
+        self.assertEqual(settings["statusLine"]["command"], "gammel")
+
+
 class NameTest(unittest.TestCase):
     def test_name_is_stable_and_valid(self):
         name = CC.sandbox_name(Path("/Users/x/Dev/Solea/nfi"))

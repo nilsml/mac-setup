@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Opprett, åpne og stopp Claude-sandboxer. Ingen sletting.
 
-Skills hentes med sbx skills import, og din CLAUDE.md legges inn utenfor
-sbx sin egen blokk. Alt annet i ~/.claude (settings, hooks) følger ikke med.
+Skills hentes med sbx skills import, din CLAUDE.md legges inn utenfor sbx sin
+egen blokk, og statuslinjen din erstatter statusLine i sandboxens settings.json.
+Resten av ~/.claude (hooks, tillatelser) følger ikke med.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import oc
 ROOT = Path(__file__).resolve().parent
 AGENTS = ("claude", "sbx-kit-claude")
 HOST_CLAUDE_MD = Path.home() / ".claude" / "CLAUDE.md"
+HOST_STATUSLINE = Path.home() / ".claude" / "statusline-command.sh"
 
 
 def sandbox_name(workspace):
@@ -77,10 +79,13 @@ def sync_claude_md(name, dry_run):
         "python3", "-c", (ROOT / "cc_runtime.py").read_text(),
     ]
     if dry_run:
-        print(f"sbx exec -i -u agent {name} python3 -c <cc_runtime.py> < {HOST_CLAUDE_MD}")
+        print(f"sbx exec -i -u agent {name} python3 -c <cc_runtime.py> < {HOST_CLAUDE_MD}, {HOST_STATUSLINE}")
         return
-    source = HOST_CLAUDE_MD.resolve(strict=True)
-    subprocess.run(command, input=source.read_text(), text=True, check=True)
+    payload = {
+        "claude_md": HOST_CLAUDE_MD.resolve(strict=True).read_text(),
+        "statusline": HOST_STATUSLINE.resolve(strict=True).read_text(),
+    }
+    subprocess.run(command, input=json.dumps(payload), text=True, check=True)
 
 
 def attach(name, directory, dry_run):
