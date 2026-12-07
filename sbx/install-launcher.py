@@ -11,7 +11,7 @@ SOURCE = Path(__file__).resolve().parent
 REPOSITORY = SOURCE.parent
 DEFAULT_DESTINATION = Path.home() / ".local/share/opencode-sbx/launcher"
 FILES = (
-    "oc.py", "start.py", "profiles.py", "content.py", "content_runtime.py",
+    "oc.py", "cc.py", "cc_runtime.py", "start.py", "profiles.py", "content.py", "content_runtime.py",
     "scripts/register-model-secrets.py",
     "mcp.py", "mcp_host.py",
     "logseq.py", "mcp_runtime.py",
