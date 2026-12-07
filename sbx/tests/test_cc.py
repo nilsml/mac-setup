@@ -47,6 +47,25 @@ class StatuslineTest(unittest.TestCase):
         self.assertEqual(settings["statusLine"]["command"], "gammel")
 
 
+class McpTest(unittest.TestCase):
+    def listing(self, *names):
+        import json
+        import subprocess
+        out = json.dumps([{"name": name} for name in names])
+        return patch.object(CC.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, out, ""))
+
+    def test_blocked_services_are_left_out(self):
+        with self.listing("browse", "poweroffice", "readwise", "rovo"):
+            self.assertEqual(CC.static_mcp(), "browse,rovo")
+
+    def test_none_when_only_blocked_services_exist(self):
+        with self.listing("poweroffice", "readwise"):
+            self.assertEqual(CC.static_mcp(), "none")
+
+    def test_override_wins(self):
+        self.assertEqual(CC.static_mcp("none"), "none")
+
+
 class NameTest(unittest.TestCase):
     def test_name_is_stable_and_valid(self):
         name = CC.sandbox_name(Path("/Users/x/Dev/Solea/nfi"))

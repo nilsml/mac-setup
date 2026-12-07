@@ -18,6 +18,7 @@ import oc
 
 ROOT = Path(__file__).resolve().parent
 AGENTS = ("claude", "sbx-kit-claude")
+BLOCKED_MCP = ("poweroffice", "readwise")  # Claude-sandboxer skal ikke røre disse
 HOST_CLAUDE_MD = Path.home() / ".claude" / "CLAUDE.md"
 HOST_STATUSLINE = Path.home() / ".claude" / "statusline-command.sh"
 
@@ -92,8 +93,23 @@ def attach(name, directory, dry_run):
     oc.execute(["sbx", "run", "--name", name, "--workdir", str(directory)], dry_run)
 
 
-def create(workspace, name, dry_run):
-    command = ["sbx", "create", "claude", str(workspace), "--name", name]
+def static_mcp(override=None):
+    """Fast MCP-sett for en ny sandbox: alle registrerte tjenester unntatt de sperrede."""
+    if override is not None:
+        return override
+    result = subprocess.run(
+        ["sbx", "mcp", "ls", "--format", "json"],
+        capture_output=True, text=True, check=True, timeout=30,
+    )
+    names = [entry["name"] for entry in json.loads(result.stdout)]
+    return ",".join(name for name in names if name not in BLOCKED_MCP) or "none"
+
+
+def create(workspace, name, dry_run, mcp=None):
+    command = [
+        "sbx", "create", "claude", str(workspace), "--name", name,
+        "--static-mcp", static_mcp(mcp),
+    ]
     if dry_run:
         print(" ".join(command))
         return
@@ -126,7 +142,7 @@ def project(entries, path, args):
     oc.validate_name(name)
     if any(entry["name"] == name for entry in entries):
         raise ValueError(f"{name} finnes allerede for en annen mappe. Velg et annet --name.")
-    create(workspace, name, args.dry_run)
+    create(workspace, name, args.dry_run, args.mcp)
     sync_skills(args.dry_run)
     sync_claude_md(name, args.dry_run)
     if not args.setup_only:
@@ -179,10 +195,11 @@ def main(argv=None):
     parser.add_argument("--name", help="Eksplisitt sandboxnavn ved prosjektoppstart")
     parser.add_argument("--dry-run", action="store_true", help="Vis planen uten å endre noe")
     parser.add_argument("--setup-only", action="store_true", help="Bare oppsett, uten å åpne Claude")
+    parser.add_argument("--mcp", help="MCP-tjenester for ny sandbox, kommaseparert eller none. Standard: alle unntatt sperrede")
     args = parser.parse_args(argv)
     is_project = args.action == "project" or args.action not in ACTIONS
-    if not is_project and (args.name or args.setup_only):
-        parser.error("--name og --setup-only gjelder bare prosjektoppstart.")
+    if not is_project and (args.name or args.setup_only or args.mcp):
+        parser.error("--name, --setup-only og --mcp gjelder bare prosjektoppstart.")
     if args.action == "list" and args.target:
         parser.error("list tar ikke et ekstra argument.")
     entries = sandboxes()
