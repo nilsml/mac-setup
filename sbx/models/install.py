@@ -6,7 +6,7 @@ from pathlib import Path
 
 DEFAULT_MODEL = "openai/gpt-6.2-sol"
 # opencode gir bare gratismodeller i sandboxen, fordi den bruker offentlig nøkkel.
-ALLOWED_PROVIDERS = ("openai", "anthropic", "berget", "opencode")
+ALLOWED_PROVIDERS = ("openai", "anthropic", "berget", "lumo", "github-copilot", "opencode")
 PROVIDER_POLICIES = (
     {"action": "provider.use", "resource": "*", "effect": "deny"},
     *(

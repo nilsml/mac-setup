@@ -7,6 +7,9 @@
       "baseURL": "https://api.berget.ai/v1"
     },
     "models": {
+      "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+        "name": "DeepSeek V4.1 Flash (Preview)"
+      },
       "zai-org/GLM-5.3-Flash": {
         "name": "GLM-5.3 Flash"
       },
@@ -21,6 +24,18 @@
       },
       "moonshotai/Kimi-K3": {},
       "Qwen/Qwen3.8-27B-FP8": {}
+    }
+  },
+  "lumo": {
+    "name": "Proton Lumo",
+    "env": ["LUMO_API_KEY"],
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://lumo-api.proton.me/v1"
+    },
+    "models": {
+      "lumo-lite": {},
+      "lumo-max": {}
     }
   }
 }

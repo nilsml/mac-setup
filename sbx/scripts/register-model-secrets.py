@@ -11,7 +11,8 @@ import sys
 
 
 TARGET = "opencode-work"
-PROVIDERS = ("anthropic", "berget")
+DEFAULT_PROVIDERS = ("anthropic", "berget")
+PROVIDERS = (*DEFAULT_PROVIDERS, "lumo")
 
 
 def export_active_key(provider):
@@ -56,7 +57,7 @@ def main():
         raise ValueError("Ugyldig sandboxnavn.")
 
     # Kontroller alle valgte før noe registreres. Nøkler holdes bare i prosessminnet.
-    providers = tuple(dict.fromkeys(args.provider or PROVIDERS))
+    providers = tuple(dict.fromkeys(args.provider or DEFAULT_PROVIDERS))
     keys = {provider: export_active_key(provider) for provider in providers}
     if not args.apply:
         print(f"Aktive API-nøkler finnes for {', '.join(providers)}. Ingenting registrert for {target}.")

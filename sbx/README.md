@@ -462,10 +462,11 @@ Ikke bruk `sbx run --rm`, `sbx prune` eller `sbx reset` som daglig avslutningsko
 - `sbx` lagrer secrets i macOS Nøkkelring, ifølge Docker-dokumentasjonen.
 - ChatGPT bruker global OAuth i `sbx`. Sandboxens tilgang avhenger også av kit og godkjenninger.
 - Nye sandboxer får `openai/gpt-6.2-sol` som standardmodell, satt i `models/install.py`. Den settes bare når `model` mangler, og agenter med egen modell beholder den. Eksisterende sandboxer endres ikke.
-- Nye sandboxer viser bare leverandørene `openai`, `anthropic`, `berget` og `opencode`. `models/install.py` legger `provider.use`-regler sist i `policies`: avslag for `*`, deretter tillatelse for de fire. `opencode` gir bare gratismodeller i sandboxen, fordi den bruker offentlig nøkkel. Andre leverandører, som `openrouter`, `github-copilot`, `google`, `groq` og `xai`, skjules selv om sandboxen har nøkler for dem.
+- Nye sandboxer tillater leverandørene `openai`, `anthropic`, `berget`, `lumo`, `github-copilot` og `opencode`. `models/install.py` legger `provider.use`-regler sist i `policies`: avslag for `*`, deretter tillatelse for disse seks. `opencode` gir bare gratismodeller i sandboxen, fordi den bruker offentlig nøkkel. Andre leverandører, som `openrouter`, `google`, `groq` og `xai`, skjules selv om sandboxen har nøkler for dem.
 - Anthropic og Berget registreres som sandbox-avgrensede API-nøkler.
 - Proxyen på Macen setter inn ekte credentials for godkjente leverandørdomener. Sandboxen bruker plassholdere.
-- Berget-mixinen begrenser credential-injeksjon til `api.berget.ai`.
+- Modellmixinen begrenser credential-injeksjon til `api.berget.ai` for Berget og `lumo-api.proton.me` for Lumo.
+- Proton Lumo er valgfri og har modellene `lumo-lite` og `lumo-max`. Nøkkelen registreres bare ved eksplisitt valg av `--provider lumo` og kreves ikke ved oppstart.
 - Nøkkeloverføringen bruker `opencode auth export` for én leverandør om gangen og standard input til `sbx secret set`. Ingen nøkkelverdier skrives til filer, kommandoargumenter eller utdata.
 - De opprinnelige nøklene i Macens OpenCode beholdes. Overføringen er en engangskopi; senere nøkkelbytter synkroniseres ikke automatisk.
 - Sandboxen kan bruke modelltilgangen og påføre kostnader selv om den ikke kan lese nøkkelen.
@@ -476,6 +477,7 @@ Manuell kontroll eller registrering for en allerede opprettet sandbox:
 ```sh
 python3 ~/Dev/mac-setup/sbx/scripts/register-model-secrets.py --sandbox NAVN
 python3 ~/Dev/mac-setup/sbx/scripts/register-model-secrets.py --sandbox NAVN --apply
+python3 ~/Dev/mac-setup/sbx/scripts/register-model-secrets.py --sandbox NAVN --provider lumo --apply
 ```
 
 Ikke bruk dette scriptet som en dynamisk `--command`-kilde: repoet er skrivbart fra sandboxen. Engangsoverføring skal startes bevisst fra verten etter gjennomgang av koden.

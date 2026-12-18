@@ -404,10 +404,43 @@ class ModelsTests(unittest.TestCase):
             {"action": "provider.use", "resource": "*", "effect": "deny"},
         )
         allowed = [rule["resource"] for rule in result["policies"][2:]]
-        self.assertEqual(allowed, ["openai", "anthropic", "berget", "opencode"])
+        self.assertEqual(allowed, ["openai", "anthropic", "berget", "lumo", "github-copilot", "opencode"])
         self.assertIs(apply(result), result)
         with self.assertRaises(ValueError):
             apply({"policies": {}})
+
+    def test_lumo_provider_configuration(self):
+        providers = json.loads((ROOT / "models/providers.json").read_text())
+        lumo = providers["lumo"]
+        self.assertEqual(lumo["env"], ["LUMO_API_KEY"])
+        self.assertEqual(lumo["package"], "@opencode/ai/providers/openai-compatible")
+        self.assertEqual(lumo["settings"]["baseURL"], "https://lumo-api.proton.me/v1")
+        self.assertEqual(set(lumo["models"]), {"lumo-lite", "lumo-max"})
+
+    def test_lumo_is_optional_for_secret_registration(self):
+        registration = runpy.run_path(str(ROOT / "scripts/register-model-secrets.py"))
+        self.assertEqual(registration["DEFAULT_PROVIDERS"], ("anthropic", "berget"))
+        self.assertIn("lumo", registration["PROVIDERS"])
+        self.assertNotIn("lumo", START["missing_secrets"]({}))
+
+    def test_lumo_registration_requires_explicit_selection(self):
+        registration = runpy.run_path(str(ROOT / "scripts/register-model-secrets.py"))
+        main = registration["main"]
+        with patch.dict(main.__globals__, {"export_active_key": unittest.mock.Mock(return_value="synthetic")}), \
+                patch("sys.argv", ["register", "--provider", "lumo", "--apply"]), \
+                patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            main()
+        self.assertEqual(run.call_args.args[0], [
+            "sbx", "--no-input", "secret", "set", "lumo", "--sandbox", "opencode-work",
+        ])
+        self.assertEqual(run.call_args.kwargs["input"], "synthetic\n")
+
+    def test_lumo_proxy_is_domain_scoped(self):
+        config = (ROOT / "models/models.yaml").read_text()
+        self.assertIn("- lumo-api.proton.me:443", config)
+        self.assertIn("service: lumo", config)
+        self.assertIn("name: LUMO_API_KEY", config)
+        self.assertIn("- domain: lumo-api.proton.me", config)
 
 
 if __name__ == "__main__":
